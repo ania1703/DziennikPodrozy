@@ -38,6 +38,11 @@ function ProfileEditForm({ profile }: ProfileEditFormProps) {
   const [home, setHome] = useState<HomeLocation | null>(getInitialHome(profile))
   const [searchKey, setSearchKey] = useState(0)
   const [changingHome, setChangingHome] = useState(false)
+  const hasChanges =
+    (bio.trim() || null) !== (profile.bio || null) ||
+    (home?.city ?? null) !== profile.homeCity ||
+    (home?.latitude ?? null) !== profile.homeLatitude ||
+    (home?.longitude ?? null) !== profile.homeLongitude
 
   function handleSelectPlace(place: PlaceResult) {
     updateProfile.reset()
@@ -122,7 +127,11 @@ function ProfileEditForm({ profile }: ProfileEditFormProps) {
       </HomeCitySection>
 
       <div>
-        <Button variant="contained" onClick={handleSave} disabled={updateProfile.isPending}>
+        <Button
+          variant="contained"
+          onClick={handleSave}
+          disabled={!hasChanges || updateProfile.isPending}
+        >
           {updateProfile.isPending ? 'Zapisywanie...' : 'Zapisz profil'}
         </Button>
       </div>
