@@ -535,3 +535,23 @@ export const NextTimeBox = styled(Box)(({ theme }) => ({
   border: '1px solid #EADFCB',
   backgroundColor: theme.palette.background.default,
 }))
+
+export const DragHandle = styled('button')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  alignSelf: 'flex-start',
+  flexShrink: 0,
+  width: 20,
+  height: 28,
+  margin: '0 -4px 0 -8px',
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: theme.palette.text.secondary,
+  cursor: 'grab',
+  touchAction: 'none',
+  '&:active': {
+    cursor: 'grabbing',
+  },
+}))
