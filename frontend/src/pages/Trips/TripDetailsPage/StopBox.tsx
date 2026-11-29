@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined'
 import Button from '@mui/material/Button'
 import Collapse from '@mui/material/Collapse'
@@ -27,6 +27,7 @@ interface StopBoxProps {
   number: number
   selected: boolean
   color: string
+  dragHandle?: ReactNode
   onToggle: (stopId: number) => void
   onEdit: (stop: TripStop) => void
   onDelete: (stop: TripStop) => void
@@ -38,6 +39,7 @@ function StopBox({
   number,
   selected,
   color,
+  dragHandle,
   onToggle,
   onEdit,
   onDelete,
@@ -63,6 +65,8 @@ function StopBox({
       onClick={() => onToggle(stop.id)}
       onKeyDown={handleKeyDown}
     >
+
+      {dragHandle}
       <StopNumber style={{ backgroundColor: color }}>{number}</StopNumber>
 
       <StopBoxContent>

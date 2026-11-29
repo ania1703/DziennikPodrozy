@@ -168,6 +168,34 @@ public class TripStopsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("order")]
+    public async Task<IActionResult> ReorderStops(int tripId, ReorderStopsDto dto)
+    {
+        if (await FindOwnTripAsync(tripId) == null)
+        {
+            return NotFound();
+        }
+
+        var stops = await _context.TripStops
+            .Where(s => s.TripId == tripId && s.Date == dto.Date)
+            .ToListAsync();
+
+        if (dto.StopIds.Count != stops.Count
+            || stops.Any(s => !dto.StopIds.Contains(s.Id)))
+        {
+            return BadRequest(new { message = "Lista przystanków nie zgadza się z tym dniem. Odśwież stronę." });
+        }
+
+        foreach (var stop in stops)
+        {
+            stop.SortOrder = dto.StopIds.IndexOf(stop.Id) + 1;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
     private Task<Trip?> FindOwnTripAsync(int tripId)
     {
         return _context.Trips
