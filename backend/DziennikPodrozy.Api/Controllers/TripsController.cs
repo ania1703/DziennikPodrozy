@@ -93,6 +93,12 @@ public class TripsController : ControllerBase
         return Ok(await ToDtoAsync(trip));
     }
 
+    private const string FutureTripMessage =
+        "Podróż, która jeszcze się nie zaczęła, może być tylko planowana.";
+
+    private static bool StartsInFuture(DateOnly startDate) =>
+        startDate > DateOnly.FromDateTime(DateTime.UtcNow);
+
     [HttpPost]
     public async Task<IActionResult> CreateTrip(CreateTripDto dto)
     {
@@ -109,6 +115,11 @@ public class TripsController : ControllerBase
             {
                 return BadRequest(new { message = "Nieprawidłowy status. Dozwolone wartości: Planned, InProgress, Finished." });
             }
+        }
+
+        if (status != TripStatus.Planned && StartsInFuture(dto.StartDate))
+        {
+            return BadRequest(new { message = FutureTripMessage });
         }
 
         var trip = new Trip
@@ -151,6 +162,12 @@ public class TripsController : ControllerBase
         trip.StartDate = dto.StartDate;
         trip.EndDate = dto.EndDate;
 
+        if (StartsInFuture(trip.StartDate))
+        {
+            trip.Status = TripStatus.Planned;
+            trip.IsDescribed = false;
+        }
+
         await _context.SaveChangesAsync();
 
         return Ok(await ToDtoAsync(trip));
@@ -170,6 +187,11 @@ public class TripsController : ControllerBase
         if (!Enum.TryParse<TripStatus>(dto.Status, out var newStatus) || !Enum.IsDefined(newStatus))
         {
             return BadRequest(new { message = "Nieprawidłowy status. Dozwolone wartości: Planned, InProgress, Finished." });
+        }
+
+        if (newStatus != TripStatus.Planned && StartsInFuture(trip.StartDate))
+        {
+            return BadRequest(new { message = FutureTripMessage });
         }
 
         trip.Status = newStatus;

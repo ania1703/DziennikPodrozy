@@ -10,6 +10,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+import Tooltip from '@mui/material/Tooltip'
 import { useChangeTripStatus } from '../../../api/useChangeTripStatus'
 import { useSetTripDescribed } from '../../../api/useSetTripDescribed'
 import type { Trip, TripStatus } from '../../../api/useTrips'
@@ -26,6 +27,8 @@ function TripStatusMenu({ trip }: TripStatusMenuProps) {
 
   const today = new Date().toISOString().slice(0, 10)
   const endedInPast = trip.endDate !== null && trip.endDate < today
+  const notStarted = trip.startDate > today
+  const notStartedHint = notStarted ? 'Podróż jeszcze się nie zaczęła' : undefined
   const pending = changeStatus.isPending || setDescribed.isPending
 
   function handleStatus(status: TripStatus) {
@@ -37,13 +40,13 @@ function TripStatusMenu({ trip }: TripStatusMenuProps) {
 
   if (trip.status === 'Planned' || trip.status === 'InProgress') {
     items.push(
-      <MenuItem key="finish" onClick={() => handleStatus('Finished')}>
-        Oznacz jako zakończoną
+      <MenuItem key="finish" disabled={notStarted} onClick={() => handleStatus('Finished')}>
+        <ListItemText primary="Oznacz jako zakończoną" secondary={notStartedHint} />
       </MenuItem>,
     )
   }
 
-  if (trip.status === 'InProgress') {
+  if (trip.status === 'InProgress' || (trip.status === 'Finished' && notStarted)) {
     items.push(
       <MenuItem key="planned" onClick={() => handleStatus('Planned')}>
         Wróć do zaplanowanej
@@ -51,7 +54,7 @@ function TripStatusMenu({ trip }: TripStatusMenuProps) {
     )
   }
 
-  if (trip.status === 'Finished') {
+  if (trip.status === 'Finished' && !notStarted) {
     items.push(
       trip.isDescribed ? (
         <MenuItem
@@ -93,13 +96,17 @@ function TripStatusMenu({ trip }: TripStatusMenuProps) {
       )}
 
       {trip.status === 'Planned' && (
-        <Button
-          variant="contained"
-          disabled={pending}
-          onClick={() => changeStatus.mutate('InProgress')}
-        >
-          Rozpocznij podróż
-        </Button>
+        <Tooltip title={notStartedHint ?? ''}>
+          <span>
+            <Button
+              variant="contained"
+              disabled={pending || notStarted}
+              onClick={() => changeStatus.mutate('InProgress')}
+            >
+              Rozpocznij podróż
+            </Button>
+          </span>
+        </Tooltip>
       )}
 
       <Button

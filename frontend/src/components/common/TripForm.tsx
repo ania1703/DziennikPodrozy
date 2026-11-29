@@ -32,6 +32,8 @@ export function TripForm({ initialValues, cancelTo, withStatus, onSubmit, isPend
   const [status, setStatus] = useState<TripStatus>(initialValues?.status ?? 'Planned')
 
   const isEndBeforeStart = startDate !== '' && endDate !== '' && endDate < startDate
+  const notStarted = startDate > new Date().toISOString().slice(0, 10)
+  const effectiveStatus: TripStatus = notStarted ? 'Planned' : status
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -41,7 +43,7 @@ export function TripForm({ initialValues, cancelTo, withStatus, onSubmit, isPend
       description: description || null,
       startDate,
       endDate: endDate || null,
-      ...(withStatus ? { status } : {}),
+      ...(withStatus ? { status: effectiveStatus } : {}),
     })
   }
 
@@ -93,12 +95,17 @@ export function TripForm({ initialValues, cancelTo, withStatus, onSubmit, isPend
         <TextField
           select
           label="Status"
-          value={status}
+          value={effectiveStatus}
           onChange={(event) => setStatus(event.target.value as TripStatus)}
+          helperText={notStarted ? 'Przyszła podróż może być tylko zaplanowana.' : undefined}
         >
           <MenuItem value="Planned">Zaplanowana</MenuItem>
-          <MenuItem value="InProgress">W trakcie</MenuItem>
-          <MenuItem value="Finished">Zakończona</MenuItem>
+          <MenuItem value="InProgress" disabled={notStarted}>
+            W trakcie
+          </MenuItem>
+          <MenuItem value="Finished" disabled={notStarted}>
+            Zakończona
+          </MenuItem>
         </TextField>
       )}
 
