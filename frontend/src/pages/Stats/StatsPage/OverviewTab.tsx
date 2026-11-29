@@ -17,11 +17,16 @@ interface OverviewTabProps {
 function OverviewTab({ stats }: OverviewTabProps) {
   const tiles = [
     { label: 'Podróże', value: stats.tripCount, Icon: LuggageOutlinedIcon },
-    { label: 'Dni w drodze', value: stats.dayCount, Icon: CalendarMonthOutlinedIcon },
+    { label: 'Dni w podróży', value: stats.dayCount, Icon: CalendarMonthOutlinedIcon },
     { label: 'Odwiedzone miejsca', value: stats.stopCount, Icon: PlaceOutlinedIcon },
     { label: 'Zdjęcia', value: stats.photoCount, Icon: PhotoCameraOutlinedIcon },
     { label: 'Nagrania', value: stats.recordingCount, Icon: MicNoneOutlinedIcon },
-    { label: 'Przebyte kilometry', value: stats.distanceKm, Icon: RouteOutlinedIcon },
+    {
+      label: 'Przebyte kilometry',
+      hint: 'w linii prostej, tylko między przystankami',
+      value: stats.distanceKm,
+      Icon: RouteOutlinedIcon,
+    },
   ]
 
   return (
@@ -44,6 +49,11 @@ function OverviewTab({ stats }: OverviewTabProps) {
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {tile.label}
             </Typography>
+            {tile.hint && (
+              <Typography variant="caption" sx={{ color: 'text.secondary', opacity: 0.8 }}>
+                {tile.hint}
+              </Typography>
+            )}
           </Tile>
         ))}
       </TilesGrid>

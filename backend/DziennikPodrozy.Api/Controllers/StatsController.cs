@@ -51,7 +51,9 @@ public class StatsController : ControllerBase
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
         var allTrips = await _context.Trips
-            .Where(t => t.OwnerId == OwnerId && t.Status != TripStatus.Planned)
+            .Where(t => t.OwnerId == OwnerId
+                && t.Status != TripStatus.Planned
+                && t.StartDate <= today)
             .ToListAsync();
 
         var years = allTrips
@@ -66,7 +68,8 @@ public class StatsController : ControllerBase
 
         var tripIds = trips.Select(t => t.Id).ToList();
 
-        var stopsQuery = _context.TripStops.Where(s => tripIds.Contains(s.TripId));
+        var stopsQuery = _context.TripStops
+            .Where(s => tripIds.Contains(s.TripId) && s.Date <= today);
 
         if (from.HasValue)
         {

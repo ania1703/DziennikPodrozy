@@ -80,8 +80,8 @@ function StatsPage() {
       </Typography>
 
       <Typography variant="body2" sx={{ marginTop: 1, color: 'text.secondary' }}>
-        Liczymy podróże ze statusem „W trakcie” i „Zakończona”. Kilometry to odległość w
-        linii prostej między kolejnymi przystankami.
+        Liczymy podróże ze statusem „W trakcie” i „Zakończona”, tylko to, co wydarzyło się do
+        dzisiaj. Kilometry to odległość w linii prostej między kolejnymi przystankami.
       </Typography>
 
       {firstDate && lastDate && (
