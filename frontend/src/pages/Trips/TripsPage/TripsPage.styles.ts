@@ -33,7 +33,11 @@ export const TripCardOverlay = styled(Box)({
   justifyContent: 'flex-end',
   gap: 4,
   padding: 16,
-  background: 'linear-gradient(to top, rgba(40, 25, 18, 0.8), rgba(40, 25, 18, 0) 65%)',
+  background:
+    'linear-gradient(to top, rgba(30, 18, 12, 0.85) 0%, rgba(30, 18, 12, 0.60) 45%, rgba(30, 18, 12, 0) 85%)',
+  '& .MuiTypography-root': {
+    textShadow: '0 1px 4px rgba(0, 0, 0, 0.7)',
+  },
 })
 
 export const TripsHeader = styled(Box)({
